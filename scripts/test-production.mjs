@@ -36,4 +36,12 @@ fails(()=>post('reclass',[line(acct('raw'),1)],{company:'A',product:'silk',notes
 fails(()=>post('reclass',[line(acct('raw'),1)],{company:'A',product:'tussar'}));
 fails(()=>post('reclass',[line(acct('raw'),rawBeforeReclass)],{company:'A',product:'tussar',notes:'Too many'}));
 fails(()=>post('reclass',[line(acct('delivered'),1)],{company:'A',product:'tussar',notes:'Not in custody'}));
+const artistBeforeCount=q(acct('artist','','X','R')),rawBeforeCount=q(acct('raw')),moneyBeforeCount=due;
+const shortage=post('stock_count',[line(acct('artist','','X','R'),3,{adjustment:'shortage',expectedQuantity:artistBeforeCount})],{company:'A',notes:'Artist physically counted three fewer pieces'});
+assert.deepEqual(shortage.money,[]);assert.equal(q(acct('artist','','X','R')),artistBeforeCount-3);assert.equal(q(acct('raw')),rawBeforeCount);assert.equal(due,moneyBeforeCount);
+fails(()=>post('stock_count',[line(acct('artist','','X','R'),2,{adjustment:'surplus',expectedQuantity:artistBeforeCount})],{company:'A',notes:'Stale count'}));
+post('stock_count',[line(acct('artist','','X','R'),2,{adjustment:'surplus',expectedQuantity:artistBeforeCount-3})],{company:'A',notes:'Artist recount found two more pieces'});
+assert.equal(q(acct('artist','','X','R')),artistBeforeCount-1);assert.equal(q(acct('raw')),rawBeforeCount);
+fails(()=>post('stock_count',[line(acct('artist','','X','R'),1,{adjustment:'shortage'})],{company:'A'}));
+fails(()=>post('stock_count',[line(acct('artist','','X','R'),artistBeforeCount,{adjustment:'shortage'})],{company:'A',notes:'Too many missing'}));
 console.log(`Production business scenarios passed: ${checks} postings / rejection checks.`);

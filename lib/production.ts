@@ -29,6 +29,7 @@ export type Line = {
     pool?: 'normal' | 'company_return';
     artisan?: string;
     adjustment?: 'shortage' | 'surplus';
+    expectedQuantity?: number;
 };
 export type Command = {
     kind: string;
@@ -271,7 +272,9 @@ export function planCommand(c: Command, balances: Balance[], documents: Document
             case 'stock_count':
                 if (!c.notes?.trim())
                     throw new Error('A stock correction reason is required.');
-                a = source(l, ['raw', 'ready', 'hold', 'office_stock']);
+                a = source(l, ['raw', 'ready', 'hold', 'artist', 'reprint', 'office_stock']);
+                if (l.expectedQuantity !== undefined && (!Number.isSafeInteger(l.expectedQuantity) || l.expectedQuantity < 0 || (current.get(accountKey(a)) || 0) !== l.expectedQuantity))
+                    throw new Error('Stock changed since the count was opened. Reload and count again.');
                 add(a, (l.adjustment || c.reason || 'shortage') === 'shortage' ? -n : n);
                 break;
             case 'reclass':
