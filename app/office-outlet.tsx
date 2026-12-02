@@ -49,6 +49,19 @@ async function getJson<T>(url:string):Promise<T>{const response=await fetch(url,
 async function postJson(url:string,payload:Record<string,unknown>,key:string):Promise<{id:string;number?:string;status?:string}>{const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,key}),signal:AbortSignal.timeout(30000)}),body=await response.json();if(!response.ok)throw Error(body.error||'Could not save.');return body;}
 function values(form:HTMLFormElement){return Object.fromEntries(new FormData(form).entries());}
 function textFile(file:File):Promise<string>{return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('Could not read image.'));reader.readAsDataURL(file);});}
+async function billImage(file:File,key:'logo'|'signature'|'qr'):Promise<string>{
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Upload a PNG, JPEG or WebP image.');
+ const original=await textFile(file);if(original.length<=200000)return original;
+ const image=new Image();image.src=original;await image.decode();
+ for(const size of [900,700,500,350,250]){
+  const scale=Math.min(1,size/Math.max(image.naturalWidth,image.naturalHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  canvas.getContext('2d')?.drawImage(image,0,0,canvas.width,canvas.height);
+  const formats=key==='qr'?(['image/png','image/webp'] as const):(['image/webp','image/png'] as const);
+  for(const format of formats){const result=canvas.toDataURL(format,0.88);if(result.length<=200000&&result.startsWith(`data:${format};`))return result;}
+ }
+ throw Error('Could not resize image. Try a smaller picture.');
+}
 
 export default function OfficeOutlet({initialStock,initialError='',workshopAccess=false}:{initialStock?:Snapshot;initialError?:string;workshopAccess?:boolean}){
  const {t}=useInventoryLanguage(),[hub,setHub]=useState<Hub>(),[stock,setStock]=useState(initialStock),[screen,setScreen]=useState('home'),[menu,setMenu]=useState(false),[error,setError]=useState(initialError),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[selected,setSelected]=useState(''),[customer,setCustomer]=useState(''),[editing,setEditing]=useState<OfficeDocument>(),[search,setSearch]=useState(''),[billFilter,setBillFilter]=useState<'normal'|'gst'|'return'>('normal');
@@ -219,9 +232,7 @@ function LayoutPanel({layout,submit,busy}:{layout:Record<string,string>;submit:(
  },[ifsc]);
  useEffect(()=>{if(showPreview)previewRef.current?.scrollIntoView({behavior:'smooth',block:'start'});},[showPreview]);
  async function file(key:'logo'|'signature'|'qr',item?:File){if(!item)return;setAssetError('');setUploading(n=>n+1);try{
-  if(item.size>150000)throw Error('Use an image under 150 KB.');
-  if(!/^image\/(png|jpeg|webp)$/.test(item.type))throw Error('Upload a PNG, JPEG or WebP image.');
-  const content=await textFile(item);
+  const content=await billImage(item,key);
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(content))throw Error('Could not read image.');
   await new Promise<void>((resolve,reject)=>{const image=new Image();image.onload=()=>resolve();image.onerror=()=>reject(Error('Could not read image.'));image.src=content;});
   setAssets(old=>({...old,[key]:content}));
