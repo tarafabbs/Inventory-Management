@@ -168,6 +168,7 @@ async function mutate(tx:Tx,u:InventoryUser,v:Fields){
   case 'layout':{
    if(!management(u))throw reject('Owner or Manager can edit bill layout.',403);
    const body=Object.fromEntries(['seller','address','phone','gst','bankName','accountNumber','ifsc','branch','logo','signature','qr'].map(key=>[key,trimOffice(v[key],key==='logo'||key==='signature'||key==='qr'?220000:1200,key)]));
+   for(const key of ['logo','signature','qr'])if(body[key]&&!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(body[key]))throw Error(`Upload a PNG, JPEG or WebP image for ${key}.`);
    if([body.bankName,body.accountNumber,body.ifsc,body.branch].some(Boolean)){
     if(!body.bankName||!/^[0-9]{6,25}$/.test(body.accountNumber)||!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(body.ifsc)||!body.branch)throw Error('Enter bank name, 6–25 digit account number, valid IFSC and detected branch.');
    }

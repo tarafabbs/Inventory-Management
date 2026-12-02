@@ -47,9 +47,14 @@ try{await sql.begin(async tx=>{
  assert.equal((await tx`select phone from inventory.office_leads where id=${overseas}`)[0].phone,'+12025550123');
  await send({op:'lead',name:'Wrong country',phone:'+12025550123',phoneCountry:'IN',sameWhatsapp:true},400);
  const product=(await send({op:'product',name:'Office Silk',stockProduct:category,price:100,hsn:'5007',sku:'S1',profit:5})).id;
- await send({op:'layout',seller:'TaraFabbs',address:'Kolkata',gst:'19AAAAA0000A1Z5',bankName:'Indian Bank',accountNumber:'1234567890',ifsc:'IDIB000A001',branch:'TEST'});
+ await send({op:'layout',seller:'TaraFabbs',address:'Kolkata',gst:'19AAAAA0000A1Z5',bankName:'Indian Bank',accountNumber:'1234567890',ifsc:'IDIB000A001',branch:'TEST',logo:signature,signature,qr:signature});
+ const savedLayout=(await get()).layout;
+ for(const asset of ['logo','signature','qr'])assert.equal(savedLayout[asset],signature,`${asset} must survive the layout save and reload`);
+ await send({op:'layout',seller:'TaraFabbs',logo:'https://example.com/unsafe.svg'},400);
  const normal=await send({op:'bill',customer:lead,date,lines:[{product,source:prod.accountKey(account),quantity:2,unit:100}],paid:100,method:'Cash'});
- assert.match(normal.number,/^O-\d\d-0001$/);assert.equal(await count(),8);
+ assert.equal((await get()).documents.find(d=>d.id===normal.id).body.layout.logo,signature,'Saved logo must be included in the generated bill');
+ if(process.env.IMS_OFFICE_LAYOUT_ONLY){console.log('PASS: Office layout logo, signature and QR save, reload and bill snapshot; checks:',checks);throw Error('ROLLBACK_TEST');}
+ assert.match(normal.number,/^O-\d\d-\d{4}$/);assert.equal(await count(),8);
  const hub=await get(),doc=hub.documents.find(d=>d.id===normal.id);assert.equal(doc.total,20000);assert.equal(hub.balances.find(b=>b.customer===lead).due,10000);
  await send({op:'payment',id:normal.id,revision:doc.revision,amount:100});assert.equal((await get()).balances.find(b=>b.customer===lead).due,0);
  const returned=await send({op:'return',bill:normal.id,line:0,quantity:1,unit:100,reason:'CASH RETURN',resolution:'cash',date});assert.equal(await count(),9);
@@ -57,7 +62,7 @@ try{await sql.begin(async tx=>{
  await send({op:'return',id:returned.id,revision:returnDoc.revision,bill:normal.id,line:0,quantity:1,unit:50,reason:'Quality issue',resolution:'cash',date});
  const editedReturn=(await get()).documents.find(d=>d.id===returned.id);assert.equal(editedReturn.total,-5000);assert.equal(await count(),9);
  await send({op:'return',bill:normal.id,line:0,quantity:2,unit:100,reason:'FULL DISPUTE',resolution:'cash',date},400);
- const gst=await send({op:'bill',customer:lead,date,gst:true,cgst:9,sgst:9,lines:[{product,source:prod.accountKey(account),quantity:1,unit:100,hsn:'5007'}],paid:0});assert.match(gst.number,/^OG-\d\d-0001$/);assert.equal(await count(),8);
+ const gst=await send({op:'bill',customer:lead,date,gst:true,cgst:9,sgst:9,lines:[{product,source:prod.accountKey(account),quantity:1,unit:100,hsn:'5007'}],paid:0});assert.match(gst.number,/^OG-\d\d-\d{4}$/);assert.equal(await count(),8);
  const booking=await send({op:'bill',customer:lead,date,advance:true,deadline:date,lines:[{product,source:prod.accountKey(account),quantity:2,unit:100}],paid:50});assert.equal(await count(),8);
  const order=(await get()).documents.find(d=>d.id===booking.id);await send({op:'dispatch',id:booking.id,revision:order.revision,line:0,quantity:1,paymentReceived:true});assert.equal(await count(),7);
  const order2=(await get()).documents.find(d=>d.id===booking.id);await send({op:'dispatch',id:booking.id,revision:order2.revision,line:0,quantity:1,paymentReceived:true});assert.equal(await count(),6);

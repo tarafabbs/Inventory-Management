@@ -1,5 +1,10 @@
 // Reused terminology only. Rendering uses React; no DOM mutation or external translation service.
 export const legacyBengali:Record<string,string>={
+'Reading image…':'ছবি পড়া হচ্ছে…',
+'Upload a PNG, JPEG or WebP image.':'PNG, JPEG বা WebP ছবি আপলোড করুন।',
+'Could not read image.':'ছবিটি পড়া যায়নি। অন্য ছবি দিন।',
+'Use an image under 150 KB.':'১৫০ KB-এর কম আকারের ছবি দিন।',
+'Preview shows selected images immediately. Save layout to use them on bills.':'বেছে নেওয়া ছবি সঙ্গে সঙ্গে প্রিভিউতে দেখাবে। বিলে ব্যবহার করতে লেআউট সেভ করুন।',
 'Raw / White than at Workshop':'কারখানায় কাঁচা / সাদা থান',
 'Set weekly targets':'সাপ্তাহিক লক্ষ্য নির্ধারণ',
 'Save targets':'লক্ষ্য সেভ করুন',
