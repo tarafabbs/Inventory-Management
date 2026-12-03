@@ -8,6 +8,8 @@ export const legacyBengali:Record<string,string>={
 'Preview shows selected images immediately. Save layout to use them on bills.':'বেছে নেওয়া ছবি সঙ্গে সঙ্গে প্রিভিউতে দেখাবে। বিলে ব্যবহার করতে লেআউট সেভ করুন।',
 'Raw / White than at Workshop':'কারখানায় কাঁচা / সাদা থান',
 'Artist Raw Return':'কারিগরের কাছ থেকে কাজ না হওয়া কাঁচা মাল ফেরত',
+'Send for More / Repeat Painting':'আরও / একই পেইন্টের জন্য কারিগরকে দিন',
+'Choose any ready saree and send it to the same or another artist for new or repeat painting. The completed artwork stays recorded.':'তৈরি শাড়ি বেছে একই বা অন্য কারিগরকে নতুন অথবা একই পেইন্টের কাজ দিতে পারেন। আগে সম্পন্ন হওয়া শিল্পকাজের হিসেব থাকবে।',
 'Only untouched raw/white goods can return to the workshop. No artisan work charge is added.':'শুধু শিল্পকাজ না হওয়া কাঁচা / সাদা মাল কারখানায় ফেরত নিন। এতে কারিগরের কাজের পাওনা যোগ হবে না।',
 'Raw return needs unfinished artist stock and a reason.':'কাজ না হওয়া কারিগরের স্টক ও ফেরতের কারণ লিখুন।',
 'Choose the company that owns the artist stock.':'কারিগরের কাছে থাকা মালের কোম্পানি বেছে নিন।',
