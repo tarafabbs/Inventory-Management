@@ -44,4 +44,16 @@ post('stock_count',[line(acct('artist','','X','R'),2,{adjustment:'surplus',expec
 assert.equal(q(acct('artist','','X','R')),artistBeforeCount-1);assert.equal(q(acct('raw')),rawBeforeCount);
 fails(()=>post('stock_count',[line(acct('artist','','X','R'),1,{adjustment:'shortage'})],{company:'A'}));
 fails(()=>post('stock_count',[line(acct('artist','','X','R'),artistBeforeCount,{adjustment:'shortage'})],{company:'A',notes:'Too many missing'}));
+post('additional',[line(acct('ready','R'),1,{artisan:'V',artwork:'T'})]);
+const rawBeforeReturn=q(acct('raw')),artistBeforeReturn=q(acct('artist','','X','R')),dueBeforeReturn=due,totalBeforeReturn=balances.reduce((s,b)=>s+b.quantity,0);
+fails(()=>post('artist_raw_return',[line(acct('artist','','X','R'),2)],{company:'A'}));
+fails(()=>post('artist_raw_return',[line(acct('artist','','X','R'),2)],{company:'B',notes:'Wrong company'}));
+fails(()=>post('artist_raw_return',[line(acct('artist','R','V','T'),1)],{company:'A',notes:'Already has completed artwork'}));
+const rawReturn=post('artist_raw_return',[line(acct('artist','','X','R'),2)],{company:'A',notes:'Artist returned the untouched raw cloth'});
+assert.equal(q(acct('raw')),rawBeforeReturn+2);
+assert.equal(q(acct('artist','','X','R')),artistBeforeReturn-2);
+assert.equal(balances.reduce((s,b)=>s+b.quantity,0),totalBeforeReturn);
+assert.equal(due,dueBeforeReturn);
+assert.deepEqual(rawReturn.money,[]);
+assert.deepEqual(rawReturn.artisanMoney||[],[]);
 console.log(`Production business scenarios passed: ${checks} postings / rejection checks.`);

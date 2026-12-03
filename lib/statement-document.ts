@@ -41,7 +41,7 @@ export function statementDocument(r:StatementReport,tr:(value:string)=>string):S
  if(company)financial('company-ledger','Company bank-style statement',r.companyLedger,r.companyPeriod,r.companies,false);
  if(artisan)financial('artisan-ledger','Artisan bank-style statement',r.artisanLedger,r.artisanPeriod,r.artisans,true);
  if(artisan){
-  const sent=new Set(['issue','additional','reprint','return_send']),received=new Set(['receive','return_receive']);
+  const sent=new Set(['issue','additional','reprint','return_send']),received=new Set(['receive','artist_raw_return','return_receive']);
   const workRows=r.events.flatMap(e=>{
    const kind=e.payload.correctionKind||e.kind;
    if(['reclass','stock_count'].includes(kind))return e.delta.filter(d=>d.artisan&&d.quantity&&(r.filter.scope!=='artisan'||d.artisan===r.filter.id)).map(d=>[date(e.event_date),aname(d.artisan),cname(d.company),pname(d.product),tr(e.kind==='reclass'?'Category correction':e.kind==='stock_count'?'Physical Stock Correction':e.kind==='correct'?'Correction':'Delete / Reverse'),`${d.quantity>0?'+':''}${qty(d.quantity)}`,e.reference||'—','—','—','—',e.notes||'—']);

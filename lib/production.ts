@@ -102,7 +102,7 @@ export const actions: Record<string, {
     label: string;
     permission: string;
 }> = {
-    receipt: { label: 'New Entry', permission: 'receipt' }, issue: { label: 'Send to Artist', permission: 'handoff' }, additional: { label: 'Additional Artwork', permission: 'handoff' }, receive: { label: 'Receive from Artist', permission: 'return' },
+    receipt: { label: 'New Entry', permission: 'receipt' }, issue: { label: 'Send to Artist', permission: 'handoff' }, additional: { label: 'Additional Artwork', permission: 'handoff' }, receive: { label: 'Receive from Artist', permission: 'return' }, artist_raw_return: { label: 'Artist Raw Return', permission: 'return' },
     reclass: { label: 'Correct Product Category', permission: 'manageData' },
     dispute: { label: 'Identify Factory Dispute', permission: 'dispute' }, reprint: { label: 'Send Internal Reprint', permission: 'reprintOut' }, damage: { label: 'Total Damage', permission: 'dispute' },
     dispatch: { label: 'Bill & Dispatch', permission: 'postFinish' }, company_return: { label: 'Receive Company Return', permission: 'postFinish' }, return_send: { label: 'Company Return · Artist Send', permission: 'reprintOut' }, return_receive: { label: 'Company Return · Artist Receive', permission: 'reprintReceive' },
@@ -165,6 +165,12 @@ export function planCommand(c: Command, balances: Balance[], documents: Document
                 if (!l.artisan || !l.artwork?.trim())
                     throw new Error('Choose artist and actual artwork.');
                 move(a, { ...a, stage: c.kind === 'reprint' ? 'reprint' : 'artist', artisan: l.artisan, work: l.artwork.trim() }, n);
+                break;
+            case 'artist_raw_return':
+                a = source(l, ['artist'], 'normal');
+                if (a.arts || !c.notes?.trim()) throw new Error('Raw return needs unfinished artist stock and a reason.');
+                if (!c.company || c.company !== a.company) throw new Error('Choose the company that owns the artist stock.');
+                move(a, { ...a, stage: 'raw', artisan: '', work: '' }, n);
                 break;
             case 'receive':
             case 'return_receive':
